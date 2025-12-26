@@ -89,7 +89,64 @@ Open http://localhost:8000 in your browser.
 
 ---
 
-## 📖 Usage Guide
+## � Sample Seed Data
+
+The `python manage.py setup_demo` command creates the following data:
+
+### Users (3)
+| Username | Role | Email |
+|----------|------|-------|
+| manager | Manager | manager@restaurant.com |
+| cashier | Cashier | cashier@restaurant.com |
+| waiter | Waiter | waiter@restaurant.com |
+
+### Tables (6)
+| Table # | Capacity | Status |
+|---------|----------|--------|
+| 1 | 2 seats | Available |
+| 2 | 4 seats | Available |
+| 3 | 4 seats | Available |
+| 4 | 6 seats | Available |
+| 5 | 6 seats | Available |
+| 6 | 8 seats | Available |
+
+### Menu Items (16)
+
+**Starters:**
+| Item | Price |
+|------|-------|
+| Vegetable Spring Rolls | ₹180 |
+| Paneer Tikka | ₹280 |
+| Chicken Lollipop | ₹320 |
+| Garlic Bread | ₹120 |
+
+**Main Course:**
+| Item | Price |
+|------|-------|
+| Butter Chicken | ₹380 |
+| Paneer Butter Masala | ₹320 |
+| Dal Makhani | ₹260 |
+| Biryani | ₹350 |
+| Naan | ₹60 |
+
+**Drinks:**
+| Item | Price |
+|------|-------|
+| Fresh Lime Soda | ₹80 |
+| Masala Chai | ₹50 |
+| Cold Coffee | ₹120 |
+| Mango Lassi | ₹100 |
+
+**Desserts:**
+| Item | Price |
+|------|-------|
+| Gulab Jamun | ₹120 |
+| Rasmalai | ₹140 |
+| Ice Cream | ₹100 |
+
+---
+
+## �📖 Usage Guide
 
 ### Creating an Order (Waiter)
 1. Login as **waiter**
