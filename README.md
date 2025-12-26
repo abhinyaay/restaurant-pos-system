@@ -1,6 +1,6 @@
-# 🍽️ Restaurant Live Table Order & Billing System
+# 🍽️ Restaurant POS System
 
-A full-stack Django application for managing restaurant dine-in orders, table occupancy, and billing with real-time visibility.
+A full-stack Django restaurant point-of-sale system with real-time table management, order workflow, billing, and kitchen display.
 
 ![Django](https://img.shields.io/badge/Django-6.0-green)
 ![DRF](https://img.shields.io/badge/DRF-3.16-blue)
@@ -9,38 +9,41 @@ A full-stack Django application for managing restaurant dine-in orders, table oc
 
 ## ✨ Features
 
-### Core Functionality
-- **Table Management**: CRUD operations with real-time status tracking (Available, Occupied, Bill Requested, Closed)
-- **Menu Management**: Manage items with categories (Starter, Main, Drinks, Dessert) and availability toggle
-- **Order System**: Create/edit orders, assign to tables, track status (Placed → In Kitchen → Served)
-- **Billing**: Generate bills with tax calculation, mark as paid, auto-reset tables
-- **Kitchen Display**: Real-time view of active orders for kitchen staff
+- **Table Management** - Real-time status tracking (Available, Occupied, Bill Requested)
+- **Menu Management** - Categories: Starter, Main, Drinks, Dessert
+- **Order System** - Kitchen workflow (Placed → In Kitchen → Served)
+- **Billing** - Tax calculation, PDF export, payment tracking
+- **Kitchen Display** - Live order queue for kitchen staff
+- **Reports** - Daily sales analytics (Manager only)
+- **REST API** - Full API with Django REST Framework
+- **Real-time Updates** - WebSocket support with Django Channels
+- **Background Tasks** - Celery for async operations
+- **Docker Ready** - Complete containerization included
 
-### Staff Roles (RBAC)
+## 👥 User Roles
+
 | Role | Permissions |
 |------|-------------|
-| **Waiter** | Create/update orders, update order status |
+| **Manager** | Full access - tables, menu, orders, bills, reports |
 | **Cashier** | Generate bills, mark payments |
-| **Manager** | All of the above + CRUD menu/tables + view reports |
-
-### Bonus Features ✅
-- ✅ **Real-time Updates**: WebSocket integration with Django Channels
-- ✅ **REST API**: Full API with Django REST Framework
-- ✅ **PDF Bill Export**: Generate downloadable PDF bills
-- ✅ **Daily Reports**: Sales analytics for managers
-- ✅ **Docker Setup**: Complete containerization
-- ✅ **Background Tasks**: Celery for notifications and auto-cleanup
+| **Waiter** | Create/update orders, update order status |
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Installation
+
+### Prerequisites
+- Python 3.10+
+- pip
+- (Optional) Docker & Docker Compose
+- (Optional) Redis for Celery/WebSockets
 
 ### Option 1: Local Development
 
 ```bash
-# Clone and navigate
-git clone <repository-url>
-cd django-assignment
+# Clone the repository
+git clone https://github.com/abhinyaay/restaurant-pos-system.git
+cd restaurant-pos-system
 
 # Create virtual environment
 python3 -m venv venv
@@ -49,13 +52,13 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 # Install dependencies
 pip install -r requirements.txt
 
-# Run migrations
+# Run database migrations
 python manage.py migrate
 
-# Setup demo data (creates users, tables, menu items)
+# Create demo data (users, tables, menu items)
 python manage.py setup_demo
 
-# Start the server
+# Start the development server
 python manage.py runserver
 ```
 
@@ -64,12 +67,12 @@ Open http://localhost:8000 in your browser.
 ### Option 2: Docker
 
 ```bash
-# Build and run all services
-docker-compose up --build
+# Clone the repository
+git clone https://github.com/abhinyaay/restaurant-pos-system.git
+cd restaurant-pos-system
 
-# In another terminal, run migrations and setup
-docker-compose exec web python manage.py migrate
-docker-compose exec web python manage.py setup_demo
+# Build and run with Docker Compose
+docker-compose up --build
 ```
 
 Open http://localhost:8000 in your browser.
@@ -86,51 +89,72 @@ Open http://localhost:8000 in your browser.
 
 ---
 
+## 📖 Usage Guide
+
+### Creating an Order (Waiter)
+1. Login as **waiter**
+2. Click **"+ New Order"** on dashboard
+3. Select a table
+4. Click menu items to add to order
+5. Click **"Place Order"**
+
+### Kitchen Workflow
+1. Go to **Kitchen** page
+2. Click **"Start Cooking"** when preparing
+3. Click **"Mark Served"** when food is delivered
+
+### Billing (Cashier)
+1. After order is served, go to **Orders**
+2. Click **"Generate Bill"**
+3. Review bill and click **"Mark Paid"**
+4. Table automatically becomes available
+
+---
+
 ## 📁 Project Structure
 
 ```
-django-assignment/
-├── restaurant_system/      # Project settings & configuration
-│   ├── settings.py         # Django settings
-│   ├── urls.py              # Root URL configuration
-│   ├── asgi.py              # ASGI config for WebSockets
-│   └── celery.py            # Celery configuration
-├── accounts/                # User authentication & roles
-│   ├── models.py            # Custom User model
-│   ├── decorators.py        # Role-based decorators
-│   └── views.py             # Login/logout views
-├── core/                    # Main application
-│   ├── models.py            # Table, MenuItem, Order, Bill models
-│   ├── views.py             # All view logic
-│   ├── urls.py              # URL routing
-│   ├── admin.py             # Admin configuration
-│   ├── consumers.py         # WebSocket consumers
-│   ├── tasks.py             # Celery tasks
-│   └── utils.py             # PDF generation
-├── api/                     # REST API
-│   ├── serializers.py       # DRF serializers
-│   ├── views.py             # API viewsets
-│   └── urls.py              # API routing
-├── templates/               # HTML templates
-├── static/                  # CSS, JS files
-├── fixtures/                # Sample data
-└── docker-compose.yml       # Docker configuration
+restaurant-pos-system/
+├── accounts/           # User authentication & roles
+├── api/                # REST API (DRF ViewSets)
+├── core/               # Main app (models, views, templates)
+├── restaurant_system/  # Django project settings
+├── templates/          # HTML templates
+├── static/             # CSS, JavaScript
+├── fixtures/           # Sample data
+├── Dockerfile          # Docker configuration
+├── docker-compose.yml  # Docker Compose setup
+└── requirements.txt    # Python dependencies
 ```
 
 ---
 
-## 🔄 Workflow
+## 🔧 Configuration
 
-### Order Lifecycle
-```
-[Create Order] → Placed → In Kitchen → Served → [Generate Bill] → Paid
+### Environment Variables
+
+Create a `.env` file (see `.env.example`):
+
+```env
+SECRET_KEY=your-secret-key
+DEBUG=True
+TAX_RATE=10.0
+CELERY_BROKER_URL=redis://localhost:6379/0
 ```
 
-### Table Status Flow
-```
-Available → Occupied (when order created)
-         → Bill Requested (when bill generated)
-         → Available (when payment marked)
+### Running Celery (Optional)
+
+For background tasks and real-time notifications:
+
+```bash
+# Start Redis
+redis-server
+
+# Start Celery worker
+celery -A restaurant_system worker -l INFO
+
+# Start Celery beat (for scheduled tasks)
+celery -A restaurant_system beat -l INFO
 ```
 
 ---
@@ -141,100 +165,23 @@ Base URL: `/api/`
 
 | Endpoint | Methods | Description |
 |----------|---------|-------------|
-| `/api/tables/` | GET, POST, PUT, DELETE | Table CRUD |
+| `/api/tables/` | GET, POST, PUT, DELETE | Table management |
 | `/api/menu/` | GET, POST, PUT, DELETE | Menu items |
-| `/api/orders/` | GET, POST, PUT | Order management |
-| `/api/bills/` | GET | Bill listing |
-| `/api/bills/generate/<order_id>/` | POST | Generate bill |
-| `/api/bills/<id>/mark_paid/` | POST | Mark as paid |
+| `/api/orders/` | GET, POST, PUT | Orders |
+| `/api/bills/` | GET | Bills |
 | `/api/dashboard/stats/` | GET | Dashboard statistics |
 
 ---
 
-## ⚙️ Configuration
+## 📝 Tech Stack
 
-### Environment Variables
-
-Copy `.env.example` to `.env` and customize:
-
-```env
-SECRET_KEY=your-secret-key
-DEBUG=True
-TAX_RATE=10.0
-ABANDONED_TABLE_HOURS=4
-CELERY_BROKER_URL=redis://localhost:6379/0
-```
-
-### Celery Tasks
-
-Run Celery worker and beat for background tasks:
-
-```bash
-# Worker
-celery -A restaurant_system worker -l INFO
-
-# Beat scheduler (for periodic tasks)
-celery -A restaurant_system beat -l INFO
-```
-
----
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-python manage.py test
-
-# Run specific app tests
-python manage.py test core
-python manage.py test accounts
-python manage.py test api
-```
-
----
-
-## 🏗️ Architecture
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    Frontend (Templates)                  │
-│  Dashboard │ Tables │ Menu │ Orders │ Bills │ Kitchen   │
-└─────────────────────────────────────────────────────────┘
-                            │
-        ┌───────────────────┼───────────────────┐
-        │                   │                   │
-        ▼                   ▼                   ▼
-┌───────────────┐  ┌────────────────┐  ┌──────────────┐
-│  Django Views │  │  REST API      │  │  WebSocket   │
-│  (Templates)  │  │  (DRF)         │  │  (Channels)  │
-└───────────────┘  └────────────────┘  └──────────────┘
-        │                   │                   │
-        └───────────────────┼───────────────────┘
-                            │
-                ┌───────────┴───────────┐
-                │     Django ORM        │
-                │   (Models/Database)   │
-                └───────────────────────┘
-                            │
-        ┌───────────────────┼───────────────────┐
-        │                   │                   │
-        ▼                   ▼                   ▼
-┌───────────────┐  ┌────────────────┐  ┌──────────────┐
-│    SQLite     │  │     Redis      │  │    Celery    │
-│  (Database)   │  │  (Cache/WS)    │  │   (Tasks)    │
-└───────────────┘  └────────────────┘  └──────────────┘
-```
-
----
-
-## 📝 Assumptions
-
-1. Single restaurant (no multi-tenancy)
-2. Simple payment flow (mark as paid, no gateway integration)
-3. Tax rate is flat percentage (configurable)
-4. Prices captured at order time to preserve history
-5. One active order per table at a time
-6. Email notifications use console backend for demo
+- **Backend**: Django 6.0, Django REST Framework
+- **Real-time**: Django Channels, WebSockets
+- **Background Tasks**: Celery, Redis
+- **Database**: SQLite (dev), PostgreSQL (prod)
+- **PDF Generation**: WeasyPrint
+- **Frontend**: HTML, CSS, JavaScript (vanilla)
+- **Containerization**: Docker, Docker Compose
 
 ---
 
@@ -244,9 +191,10 @@ MIT License
 
 ---
 
-## 🙏 Acknowledgments
+## 🤝 Contributing
 
-- Django & Django REST Framework
-- Django Channels for WebSocket support
-- Celery for background task processing
-- WeasyPrint for PDF generation
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
