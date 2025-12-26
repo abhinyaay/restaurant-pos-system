@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Real-time overview of restaurant operations</p>
+    </div>
+    {% if user.role == 'WAITER' or user.role == 'MANAGER' %}
+    <a href="{% url 'core:order_create' %}" class="btn btn-primary">+ New Order</a>
+    {% endif %}
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon available">🪑</div>
+        <div class="stat-content">
+            <h3>{{ stats.available }}</h3>
+            <p>Available Tables</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon occupied">🍽️</div>
+        <div class="stat-content">
+            <h3>{{ stats.occupied }}</h3>
+            <p>Occupied Tables</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orders">🧾</div>
+        <div class="stat-content">
+            <h3>{{ stats.active_orders }}</h3>
+            <p>Active Orders</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon revenue">💰</div>
+        <div class="stat-content">
+            <h3>₹{{ stats.today_revenue }}</h3>
+            <p>Today's Revenue</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Grid -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Tables Overview</h2>
+        {% if user.role == 'MANAGER' %}
+        <a href="{% url 'core:table_create' %}" class="btn btn-sm btn-outline">+ Add Table</a>
+        {% endif %}
+    </div>
+
+    <div class="tables-grid">
+        {% for table in tables %}
+        <div class="table-card {{ table.status|lower }}" data-table-id="{{ table.id }}">
+            <div class="table-number">{{ table.table_number }}</div>
+            <div class="table-capacity">{{ table.seating_capacity }} seats</div>
+            <span class="table-status {{ table.status|lower }}">{{ table.get_status_display }}</span>
+
+            <div class="mt-2 flex gap-1" style="justify-content: center;">
+                {% if table.status == 'AVAILABLE' %}
+                {% if user.role == 'WAITER' or user.role == 'MANAGER' %}
+                <a href="{% url 'core:order_create' %}?table={{ table.id }}" class="btn btn-sm btn-primary">New
+                    Order</a>
+                {% endif %}
+                {% elif table.status == 'OCCUPIED' %}
+                <a href="{% url 'core:order_list' %}?table={{ table.id }}" class="btn btn-sm btn-outline">View
+                    Orders</a>
+                {% elif table.status == 'BILL_REQUESTED' %}
+                {% if user.role == 'CASHIER' or user.role == 'MANAGER' %}
+                <a href="{% url 'core:bill_list' %}" class="btn btn-sm btn-warning">Process Bill</a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">
+            No tables configured. {% if user.role == 'MANAGER' %}Add tables to get started.{% endif %}
+        </p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Pending Bills Alert -->
+{% if stats.pending_bills > 0 %}
+<div class="card mt-3">
+    <div class="card-header">
+        <h2 class="card-title">⚠️ Pending Bills</h2>
+    </div>
+    <p>There are <strong>{{ stats.pending_bills }}</strong> bills pending payment.
+        {% if user.role == 'CASHIER' or user.role == 'MANAGER' %}
+        <a href="{% url 'core:bill_list' %}?status=PENDING_PAYMENT">View pending bills →</a>
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+{% endblock %}

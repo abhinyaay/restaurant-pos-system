@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Bill #{{ bill.id }}</title>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🍽️ Restaurant POS</h1>
+        <p>123 Food Street, Dining City</p>
+        <p>Phone: +91 98765 43210</p>
+    </div>
+
+    <div class="bill-info">
+        <table>
+            <tr>
+                <td><strong>Bill #:</strong> {{ bill.id }}</td>
+                <td><strong>Date:</strong> {{ bill.generated_at|date:"M d, Y" }}</td>
+            </tr>
+            <tr>
+                <td><strong>Table:</strong> {{ bill.order.table.table_number }}</td>
+                <td><strong>Time:</strong> {{ bill.generated_at|time:"H:i" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th class="price">Price</th>
+                <th class="price">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in bill.order.items.all %}
+            <tr>
+                <td>{{ item.menu_item.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td class="price">₹{{ item.unit_price }}</td>
+                <td class="price">₹{{ item.total_price }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <table>
+            <tr>
+                <td>Subtotal:</td>
+                <td class="price">₹{{ bill.subtotal }}</td>
+            </tr>
+            <tr>
+                <td>Tax ({{ bill.tax_rate }}%):</td>
+                <td class="price">₹{{ bill.tax_amount }}</td>
+            </tr>
+            <tr class="total-row">
+                <td>Total:</td>
+                <td class="price">₹{{ bill.total }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        <p>Thank you for dining with us!</p>
+        <p>Visit us again soon!</p>
+    </div>
+</body>
+
+</html>

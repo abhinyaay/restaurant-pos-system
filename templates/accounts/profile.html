@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Your account information</p>
+    </div>
+</div>
+
+<div class="card" style="max-width: 500px;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div
+            style="width: 80px; height: 80px; background: var(--accent-gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem;">
+            {{ user.username|first|upper }}
+        </div>
+        <h2>{{ user.get_full_name|default:user.username }}</h2>
+        <span class="role-badge role-{{ user.role|lower }}">{{ user.get_role_display }}</span>
+    </div>
+
+    <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email|default:"Not set" }}</p>
+        <p><strong>Role:</strong> {{ user.get_role_display }}</p>
+        <p><strong>Member since:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+    </div>
+</div>
+{% endblock %}

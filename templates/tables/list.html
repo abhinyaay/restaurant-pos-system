@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Tables - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Tables</h1>
+        <p class="page-subtitle">Manage restaurant tables</p>
+    </div>
+    {% if user.role == 'MANAGER' %}
+    <a href="{% url 'core:table_create' %}" class="btn btn-primary">+ Add Table</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Table #</th>
+                <th>Capacity</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+                <th class="text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for table in tables %}
+            <tr>
+                <td><strong>Table {{ table.table_number }}</strong></td>
+                <td>{{ table.seating_capacity }} seats</td>
+                <td><span class="table-status {{ table.status|lower }}">{{ table.get_status_display }}</span></td>
+                <td>{{ table.updated_at|timesince }} ago</td>
+                <td class="text-right">
+                    {% if user.role == 'MANAGER' %}
+                    <a href="{% url 'core:table_edit' table.pk %}" class="btn btn-sm btn-outline">Edit</a>
+                    <form method="post" action="{% url 'core:table_delete' table.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('Delete this table?')">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center" style="color: var(--text-muted);">No tables configured.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

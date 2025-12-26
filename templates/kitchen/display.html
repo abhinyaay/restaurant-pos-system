@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Kitchen Display - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Kitchen Display</h1>
+        <p class="page-subtitle">Active orders for kitchen</p>
+    </div>
+    <a href="{% url 'core:kitchen_display' %}" class="btn btn-outline">Refresh</a>
+</div>
+
+<div class="kitchen-grid">
+    {% for order in orders %}
+    <div class="kitchen-order">
+        <div class="kitchen-order-header">
+            <h3>Order #{{ order.id }}</h3>
+            <span>Table {{ order.table.table_number }}</span>
+        </div>
+
+        <div class="kitchen-order-items">
+            {% for item in order.items.all %}
+            <div class="kitchen-item">
+                <span><strong>{{ item.quantity }}x</strong> {{ item.menu_item.name }}</span>
+            </div>
+            {% endfor %}
+
+            {% if order.notes %}
+            <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.9rem;">
+                <strong>Notes:</strong> {{ order.notes }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="kitchen-order-footer">
+            <span style="color: var(--text-muted); font-size: 0.85rem;">{{ order.created_at|timesince }} ago</span>
+
+            <div class="flex gap-1" style="margin-left: auto;">
+                {% if order.status == 'PLACED' %}
+                <form method="post" action="{% url 'core:order_update_status' order.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" name="status" value="IN_KITCHEN" class="btn btn-sm btn-warning">Start Cooking</button>
+                </form>
+                {% elif order.status == 'IN_KITCHEN' %}
+                <form method="post" action="{% url 'core:order_update_status' order.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" name="status" value="SERVED" class="btn btn-sm btn-success">Mark Served</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-muted);">
+        <h2>No active orders</h2>
+        <p>All orders have been served!</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% block extra_js %}
+<script>
+    setTimeout(() => { location.reload(); }, 30000);
+</script>
+{% endblock %}
+{% endblock %}

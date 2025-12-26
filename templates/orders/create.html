@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}New Order - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">New Order</h1>
+        <p class="page-subtitle">Create a new order</p>
+    </div>
+    <a href="{% url 'core:order_list' %}" class="btn btn-outline">Back</a>
+</div>
+
+<form id="order-form" method="post">
+    {% csrf_token %}
+    <input type="hidden" id="items-data" name="items" value="[]">
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Menu Items</h2>
+            </div>
+
+            <div class="mb-2 flex gap-1" style="flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm btn-primary category-btn active" data-category="all">All</button>
+                {% for value, label in categories %}
+                <button type="button" class="btn btn-sm btn-outline category-btn" data-category="{{ value }}">{{ label }}</button>
+                {% endfor %}
+            </div>
+
+            <div class="order-items-grid">
+                {% for item in menu_items %}
+                <div class="menu-item-card {% if not item.is_available %}unavailable{% endif %}" data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-price="{{ item.price }}" data-category="{{ item.category }}">
+                    <div class="item-name">{{ item.name }}</div>
+                    <div class="item-category">{{ item.get_category_display }}</div>
+                    <div class="item-price">{{ item.price }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Order Summary</h2>
+                </div>
+
+                <div class="form-group">
+                    <label for="table" class="form-label">Select Table</label>
+                    <select id="table" name="table" class="form-control form-select" required>
+                        <option value="">-- Select Table --</option>
+                        {% for table in tables %}
+                        <option value="{{ table.id }}">Table {{ table.table_number }} ({{ table.seating_capacity }} seats) - {{ table.get_status_display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="order-items-list" style="min-height: 200px;">
+                    <p style="color: var(--text-muted);">No items added yet. Click menu items to add.</p>
+                </div>
+
+                <div class="mt-2" style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <div class="flex flex-between">
+                        <strong>Total:</strong>
+                        <strong id="order-total" style="font-size: 1.5rem; color: var(--accent-primary);">0.00</strong>
+                    </div>
+                </div>
+
+                <div class="form-group mt-2">
+                    <label for="notes" class="form-label">Notes (optional)</label>
+                    <textarea id="notes" name="notes" class="form-control" rows="2" placeholder="Special instructions..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    Place Order
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.category-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const category = this.dataset.category;
+        document.querySelectorAll('.category-btn').forEach(b => {
+            b.classList.remove('btn-primary');
+            b.classList.add('btn-outline');
+        });
+        this.classList.remove('btn-outline');
+        this.classList.add('btn-primary');
+        document.querySelectorAll('.menu-item-card').forEach(card => {
+            if (category === 'all' || card.dataset.category === category) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

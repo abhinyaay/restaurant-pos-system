@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.id }} - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Order #{{ order.id }}</h1>
+        <p class="page-subtitle">Table {{ order.table.table_number }} - {{ order.created_at|date:"M d, Y H:i" }}</p>
+    </div>
+    <div class="flex gap-1">
+        <a href="{% url 'core:order_list' %}" class="btn btn-outline">Back</a>
+        {% if order.status != 'SERVED' %}
+        <a href="{% url 'core:order_edit' order.pk %}" class="btn btn-primary">Edit Order</a>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Order Items</h2>
+            <span class="table-status {% if order.status == 'PLACED' %}occupied{% elif order.status == 'IN_KITCHEN' %}bill_requested{% else %}available{% endif %}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th class="text-right">Unit Price</th>
+                    <th class="text-right">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td>
+                        <strong>{{ item.menu_item.name }}</strong>
+                        <br><small style="color: var(--text-muted);">{{ item.menu_item.get_category_display }}</small>
+                    </td>
+                    <td>{{ item.quantity }}</td>
+                    <td class="text-right">{{ item.unit_price }}</td>
+                    <td class="text-right"><strong>{{ item.total_price }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-right"><strong>Subtotal:</strong></td>
+                    <td class="text-right"><strong style="font-size: 1.2rem;">{{ order.subtotal }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% if order.notes %}
+        <div class="mt-2" style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <strong>Notes:</strong>
+            <p style="color: var(--text-secondary);">{{ order.notes }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Actions</h2>
+        </div>
+
+        <div class="mb-2">
+            <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Update Status</h3>
+            <form method="post" action="{% url 'core:order_update_status' order.pk %}">
+                {% csrf_token %}
+                <div class="flex gap-1" style="flex-wrap: wrap;">
+                    <button type="submit" name="status" value="PLACED" class="btn btn-sm {% if order.status == 'PLACED' %}btn-primary{% else %}btn-outline{% endif %}">Placed</button>
+                    <button type="submit" name="status" value="IN_KITCHEN" class="btn btn-sm {% if order.status == 'IN_KITCHEN' %}btn-warning{% else %}btn-outline{% endif %}">In Kitchen</button>
+                    <button type="submit" name="status" value="SERVED" class="btn btn-sm {% if order.status == 'SERVED' %}btn-success{% else %}btn-outline{% endif %}">Served</button>
+                </div>
+            </form>
+        </div>
+
+        {% if order.status == 'SERVED' %}
+        <div class="mt-2" style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <a href="{% url 'core:bill_generate' order.pk %}" class="btn btn-success" style="width: 100%;">
+                Generate Bill
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="mt-2" style="padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                <strong>Created by:</strong> {{ order.created_by.username|default:"Unknown" }}<br>
+                <strong>Created:</strong> {{ order.created_at|date:"M d, Y H:i" }}<br>
+                <strong>Updated:</strong> {{ order.updated_at|date:"M d, Y H:i" }}
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+[
+  {
+    "model": "accounts.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$720000$xyzabc123$ABCdefGHI123456789=",
+      "last_login": null,
+      "is_superuser": true,
+      "username": "manager",
+      "first_name": "Restaurant",
+      "last_name": "Manager",
+      "email": "manager@restaurant.com",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2024-01-01T00:00:00Z",
+      "role": "MANAGER",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$720000$xyzabc123$ABCdefGHI123456789=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "cashier",
+      "first_name": "John",
+      "last_name": "Cashier",
+      "email": "cashier@restaurant.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-01-01T00:00:00Z",
+      "role": "CASHIER",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$720000$xyzabc123$ABCdefGHI123456789=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "waiter",
+      "first_name": "Jane",
+      "last_name": "Waiter",
+      "email": "waiter@restaurant.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-01-01T00:00:00Z",
+      "role": "WAITER",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "core.table",
+    "pk": 1,
+    "fields": {"table_number": 1, "seating_capacity": 2, "status": "AVAILABLE"}
+  },
+  {
+    "model": "core.table",
+    "pk": 2,
+    "fields": {"table_number": 2, "seating_capacity": 4, "status": "AVAILABLE"}
+  },
+  {
+    "model": "core.table",
+    "pk": 3,
+    "fields": {"table_number": 3, "seating_capacity": 4, "status": "AVAILABLE"}
+  },
+  {
+    "model": "core.table",
+    "pk": 4,
+    "fields": {"table_number": 4, "seating_capacity": 6, "status": "AVAILABLE"}
+  },
+  {
+    "model": "core.table",
+    "pk": 5,
+    "fields": {"table_number": 5, "seating_capacity": 6, "status": "AVAILABLE"}
+  },
+  {
+    "model": "core.table",
+    "pk": 6,
+    "fields": {"table_number": 6, "seating_capacity": 8, "status": "AVAILABLE"}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 1,
+    "fields": {"name": "Vegetable Spring Rolls", "category": "STARTER", "price": "180.00", "description": "Crispy rolls stuffed with mixed vegetables", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 2,
+    "fields": {"name": "Paneer Tikka", "category": "STARTER", "price": "280.00", "description": "Grilled cottage cheese with spices", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 3,
+    "fields": {"name": "Chicken Lollipop", "category": "STARTER", "price": "320.00", "description": "Spicy chicken wings", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 4,
+    "fields": {"name": "Garlic Bread", "category": "STARTER", "price": "120.00", "description": "Toasted bread with garlic butter", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 5,
+    "fields": {"name": "Butter Chicken", "category": "MAIN", "price": "380.00", "description": "Creamy tomato-based chicken curry", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 6,
+    "fields": {"name": "Paneer Butter Masala", "category": "MAIN", "price": "320.00", "description": "Cottage cheese in rich tomato gravy", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 7,
+    "fields": {"name": "Dal Makhani", "category": "MAIN", "price": "260.00", "description": "Creamy black lentils", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 8,
+    "fields": {"name": "Biryani", "category": "MAIN", "price": "350.00", "description": "Fragrant rice with spices and meat", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 9,
+    "fields": {"name": "Naan", "category": "MAIN", "price": "60.00", "description": "Indian bread", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 10,
+    "fields": {"name": "Fresh Lime Soda", "category": "DRINKS", "price": "80.00", "description": "Refreshing lime drink", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 11,
+    "fields": {"name": "Masala Chai", "category": "DRINKS", "price": "50.00", "description": "Indian spiced tea", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 12,
+    "fields": {"name": "Cold Coffee", "category": "DRINKS", "price": "120.00", "description": "Iced coffee with cream", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 13,
+    "fields": {"name": "Mango Lassi", "category": "DRINKS", "price": "100.00", "description": "Sweet mango yogurt drink", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 14,
+    "fields": {"name": "Gulab Jamun", "category": "DESSERT", "price": "120.00", "description": "Fried milk dumplings in sugar syrup", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 15,
+    "fields": {"name": "Rasmalai", "category": "DESSERT", "price": "140.00", "description": "Cheese patties in sweetened milk", "is_available": true}
+  },
+  {
+    "model": "core.menuitem",
+    "pk": 16,
+    "fields": {"name": "Ice Cream", "category": "DESSERT", "price": "100.00", "description": "Assorted flavors", "is_available": true}
+  }
+]

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Orders - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Orders</h1>
+        <p class="page-subtitle">View and manage orders</p>
+    </div>
+    {% if user.role == 'WAITER' or user.role == 'MANAGER' %}
+    <a href="{% url 'core:order_create' %}" class="btn btn-primary">+ New Order</a>
+    {% endif %}
+</div>
+
+<div class="card mb-3">
+    <form method="get" class="flex gap-2" style="flex-wrap: wrap;">
+        <select name="status" class="form-control form-select" style="width: auto;" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for value, label in statuses %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="table" class="form-control form-select" style="width: auto;" onchange="this.form.submit()">
+            <option value="">All Tables</option>
+            {% for table in tables %}
+            <option value="{{ table.id }}">Table {{ table.table_number }}</option>
+            {% endfor %}
+        </select>
+
+        {% if selected_status or selected_table %}
+        <a href="{% url 'core:order_list' %}" class="btn btn-outline">Clear Filters</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Table</th>
+                <th>Items</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th class="text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><strong>#{{ order.id }}</strong></td>
+                <td>Table {{ order.table.table_number }}</td>
+                <td>{{ order.items.count }} items</td>
+                <td>
+                    <span class="table-status {% if order.status == 'PLACED' %}occupied{% elif order.status == 'IN_KITCHEN' %}bill_requested{% else %}available{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                <td>{{ order.created_at|timesince }} ago</td>
+                <td class="text-right">
+                    <a href="{% url 'core:order_detail' order.pk %}" class="btn btn-sm btn-outline">View</a>
+                    {% if user.role == 'WAITER' or user.role == 'MANAGER' %}
+                        {% if order.status != 'SERVED' %}
+                        <a href="{% url 'core:order_edit' order.pk %}" class="btn btn-sm btn-outline">Edit</a>
+                        {% endif %}
+                    {% endif %}
+                    {% if user.role == 'CASHIER' or user.role == 'MANAGER' %}
+                        {% if order.status == 'SERVED' %}
+                        <a href="{% url 'core:bill_generate' order.pk %}" class="btn btn-sm btn-success">Generate Bill</a>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center" style="color: var(--text-muted);">No orders found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

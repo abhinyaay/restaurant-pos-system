@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Menu - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Menu Items</h1>
+        <p class="page-subtitle">Manage restaurant menu</p>
+    </div>
+    {% if user.role == 'MANAGER' %}
+    <a href="{% url 'core:menu_create' %}" class="btn btn-primary">+ Add Item</a>
+    {% endif %}
+</div>
+
+<div class="card mb-3">
+    <div class="flex gap-1">
+        <a href="{% url 'core:menu_list' %}" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+        {% for value, label in categories %}
+        <a href="{% url 'core:menu_list' %}?category={{ value }}" class="btn btn-sm btn-outline">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th class="text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>
+                    <strong>{{ item.name }}</strong>
+                    {% if item.description %}
+                    <br><small style="color: var(--text-muted);">{{ item.description|truncatewords:10 }}</small>
+                    {% endif %}
+                </td>
+                <td>{{ item.get_category_display }}</td>
+                <td><strong>{{ item.price }}</strong></td>
+                <td>
+                    {% if item.is_available %}
+                    <span style="color: var(--success);">Available</span>
+                    {% else %}
+                    <span style="color: var(--danger);">Unavailable</span>
+                    {% endif %}
+                </td>
+                <td class="text-right">
+                    {% if user.role == 'MANAGER' %}
+                    <a href="{% url 'core:menu_edit' item.pk %}" class="btn btn-sm btn-outline">Edit</a>
+                    <form method="post" action="{% url 'core:menu_delete' item.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this item?')">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center" style="color: var(--text-muted);">No menu items found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Order #{{ order.id }} - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Edit Order #{{ order.id }}</h1>
+        <p class="page-subtitle">Table {{ order.table.table_number }}</p>
+    </div>
+    <a href="{% url 'core:order_detail' order.pk %}" class="btn btn-outline">← Back</a>
+</div>
+
+<form id="order-form" method="post">
+    {% csrf_token %}
+    <input type="hidden" id="items-data" name="items" value="[]">
+    <input type="hidden" id="existing-items"
+        value='[{% for item in order.items.all %}{"id":"{{ item.menu_item.id }}","name":"{{ item.menu_item.name }}","price":{{ item.unit_price }},"quantity":{{ item.quantity }}}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <!-- Left: Menu Items -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Menu Items</h2>
+            </div>
+
+            <div class="order-items-grid">
+                {% for item in menu_items %}
+                <div class="menu-item-card {% if not item.is_available %}unavailable{% endif %}"
+                    data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-price="{{ item.price }}">
+                    <div class="item-name">{{ item.name }}</div>
+                    <div class="item-category">{{ item.get_category_display }}</div>
+                    <div class="item-price">₹{{ item.price }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Order Summary</h2>
+                </div>
+
+                <div id="order-items-list" style="min-height: 200px;">
+                    <p style="color: var(--text-muted);">Loading items...</p>
+                </div>
+
+                <div class="mt-2" style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <div class="flex flex-between">
+                        <strong>Total:</strong>
+                        <strong id="order-total" style="font-size: 1.5rem; color: var(--accent-primary);">₹0.00</strong>
+                    </div>
+                </div>
+
+                <div class="form-group mt-2">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea id="notes" name="notes" class="form-control" rows="2">{{ order.notes }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                    Update Order
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

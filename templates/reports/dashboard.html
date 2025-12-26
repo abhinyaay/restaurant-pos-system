@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">📈 Daily Reports</h1>
+        <p class="page-subtitle">Today's summary and analytics</p>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon revenue">💰</div>
+        <div class="stat-content">
+            <h3>₹{{ today_revenue }}</h3>
+            <p>Today's Revenue</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orders">🧾</div>
+        <div class="stat-content">
+            <h3>{{ today_orders_count }}</h3>
+            <p>Orders Today</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon available">🍽️</div>
+        <div class="stat-content">
+            <h3>{{ today_items_sold }}</h3>
+            <p>Items Sold</p>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <!-- Category Breakdown -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Sales by Category</h2>
+        </div>
+
+        {% if category_stats %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Items Sold</th>
+                    <th class="text-right">Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in category_stats %}
+                <tr>
+                    <td>{{ stat.menu_item__category }}</td>
+                    <td>{{ stat.count }}</td>
+                    <td class="text-right">₹{{ stat.revenue }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center;">No sales data for today.</p>
+        {% endif %}
+    </div>
+
+    <!-- Popular Items -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Top Selling Items</h2>
+        </div>
+
+        {% if popular_items %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th class="text-right">Qty Sold</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in popular_items %}
+                <tr>
+                    <td>{{ item.menu_item__name }}</td>
+                    <td class="text-right">{{ item.count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center;">No items sold today.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

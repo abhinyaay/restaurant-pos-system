@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Bills - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Bills</h1>
+        <p class="page-subtitle">View and manage bills</p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="flex gap-1">
+        <a href="{% url 'core:bill_list' %}" class="btn btn-sm {% if not selected_status %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+        {% for value, label in statuses %}
+        <a href="{% url 'core:bill_list' %}?status={{ value }}" class="btn btn-sm btn-outline">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Bill #</th>
+                <th>Table</th>
+                <th>Subtotal</th>
+                <th>Tax</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Generated</th>
+                <th class="text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bill in bills %}
+            <tr>
+                <td><strong>#{{ bill.id }}</strong></td>
+                <td>Table {{ bill.order.table.table_number }}</td>
+                <td>{{ bill.subtotal }}</td>
+                <td>{{ bill.tax_amount }} ({{ bill.tax_rate }}%)</td>
+                <td><strong>{{ bill.total }}</strong></td>
+                <td>
+                    <span class="table-status {% if bill.status == 'PAID' %}available{% elif bill.status == 'PENDING_PAYMENT' %}bill_requested{% else %}closed{% endif %}">
+                        {{ bill.get_status_display }}
+                    </span>
+                </td>
+                <td>{{ bill.generated_at|timesince }} ago</td>
+                <td class="text-right">
+                    <a href="{% url 'core:bill_detail' bill.pk %}" class="btn btn-sm btn-outline">View</a>
+                    {% if bill.status == 'PENDING_PAYMENT' %}
+                        {% if user.role == 'CASHIER' or user.role == 'MANAGER' %}
+                        <form method="post" action="{% url 'core:bill_mark_paid' bill.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-success">Mark Paid</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                    <a href="{% url 'core:bill_pdf' bill.pk %}" class="btn btn-sm btn-outline" target="_blank">PDF</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center" style="color: var(--text-muted);">No bills found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

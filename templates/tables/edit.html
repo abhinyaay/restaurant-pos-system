@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Table - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Edit Table {{ table.table_number }}</h1>
+        <p class="page-subtitle">Update table details</p>
+    </div>
+    <a href="{% url 'core:table_list' %}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="card" style="max-width: 500px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="table_number" class="form-label">Table Number</label>
+            <input type="number" id="table_number" name="table_number" class="form-control" min="1"
+                value="{{ table.table_number }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="seating_capacity" class="form-label">Seating Capacity</label>
+            <input type="number" id="seating_capacity" name="seating_capacity" class="form-control" min="1"
+                value="{{ table.seating_capacity }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-control form-select">
+                <option value="AVAILABLE" {% if table.status=='AVAILABLE' %}selected{% endif %}>Available</option>
+                <option value="OCCUPIED" {% if table.status=='OCCUPIED' %}selected{% endif %}>Occupied</option>
+                <option value="BILL_REQUESTED" {% if table.status=='BILL_REQUESTED' %}selected{% endif %}>Bill Requested
+                </option>
+                <option value="CLOSED" {% if table.status=='CLOSED' %}selected{% endif %}>Closed</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update Table</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+django>=5.0,<6.0
+djangorestframework>=3.14
+channels>=4.0
+channels-redis>=4.1
+celery>=5.3
+redis>=4.5
+weasyprint>=60.0
+python-dotenv>=1.0
+daphne>=4.0

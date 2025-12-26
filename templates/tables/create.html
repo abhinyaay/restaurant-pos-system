@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Table - Restaurant POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Add New Table</h1>
+        <p class="page-subtitle">Create a new table</p>
+    </div>
+    <a href="{% url 'core:table_list' %}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="card" style="max-width: 500px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="table_number" class="form-label">Table Number</label>
+            <input type="number" id="table_number" name="table_number" class="form-control" min="1" required>
+        </div>
+
+        <div class="form-group">
+            <label for="seating_capacity" class="form-label">Seating Capacity</label>
+            <input type="number" id="seating_capacity" name="seating_capacity" class="form-control" min="1" value="4"
+                required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create Table</button>
+    </form>
+</div>
+{% endblock %}
